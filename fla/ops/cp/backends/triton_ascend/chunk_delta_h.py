@@ -973,6 +973,8 @@ def chunk_gated_delta_rule_fwd_h_pre_process_npu(
         # Clone the transition so the saved tensor does not retain the state columns.
         local_transition = None
         if context.cache_local_transition and N == 1 and not context.is_first_rank and not context.is_last_rank:
+            # Make the gathered storage reusable before allocating the compact local copy.
+            del ag_hm
             local_transition = hm[..., V:].clone(memory_format=torch.contiguous_format)
         return initial_state, local_transition
     return initial_state

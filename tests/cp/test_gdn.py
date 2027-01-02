@@ -198,7 +198,8 @@ def _run_local_transition(rank, world_size):
     q, k, v = torch.randn(3, 1, 512, 2, 128, device=device, dtype=torch.bfloat16).unbind()
     q, k = (F.normalize(t.float(), dim=-1).to(v.dtype) for t in (q, k))
     g = F.logsigmoid(torch.randn(v.shape[:-1], device=device)) * 1e-4
-    beta = torch.rand_like(g) * .01
+    # A near-identity update makes an accidental M instead of M.T hard to detect.
+    beta = torch.rand_like(g) * .15
     inputs = tuple(t.requires_grad_() for t in (q, k, v, g, beta))
     do = torch.randn_like(v)
     offsets = torch.tensor([0, 513, 512 * world_size], device=device)
